@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@theme {
+  /* Базовые песочно-пергаментные поверхности */
+  --color-sand-bg: #D9C9AE;
+  --color-sand-card: #EDE3D1;
+  --color-sand-subtle: #E2D5BE;
+  --color-sand-border: #BFA988;
+
+  /* Тёмно-оливковые поверхности (шапка, подвал, тёмные акценты) */
+  --color-olive-deep: #252A21;
+  --color-olive-dark: #37432C;
+  --color-olive: #4E5D3E;
+  --color-olive-soft: #D7DEC9;
+
+  /* Текст */
+  --color-ink: #1E1B17;
+  --color-ink-muted: #4E463B;
+  --color-sand-light: #EFE5D4;
+  --color-sand-light-muted: #C2B69F;
+
+  /* Тёплые акценты */
+  --color-terracotta: #A94828;
+  --color-terracotta-dark: #86361C;
+  --color-ochre: #B88234;
+  --color-ochre-dark: #8A5E1B;
+  --color-ochre-deep: #6F4A12;
+  --color-ochre-soft: #E5D2B0;
+
+  /* Шрифты */
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-size: 17px;
+    font-family: var(--font-sans);
+    background-color: var(--color-sand-bg);
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 17.5px;
+    }
+  }
+
+  body {
+    background-color: var(--color-sand-bg);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(247, 238, 222, 0.38) 0%, transparent 48%),
+      radial-gradient(circle at 84% 78%, rgba(169, 72, 40, 0.08) 0%, transparent 45%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Центральный редакционный лист: лёгкая полупрозрачность и мягкая глубокая тень */
+.editorial-card {
+  background-color: rgba(237, 227, 209, 0.92);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border: 1px solid var(--color-sand-border);
+  box-shadow:
+    0 12px 28px -12px rgba(37, 42, 33, 0.18),
+    0 2px 6px -1px rgba(37, 42, 33, 0.08),
+    inset 0 1px 0 rgba(255, 250, 240, 0.55);
+}
+
+/* Двойной архивный разделитель */
+.editorial-divider {
+  position: relative;
+  height: 5px;
+  border-top: 1px solid rgba(191, 169, 136, 0.95);
+  border-bottom: 1px solid rgba(184, 130, 52, 0.45);
+}
+
+/* Аккуратная полоса прокрутки для широких таблиц на узких экранах */
+.editorial-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: #DFD1B9;
+  border-radius: 9999px;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background: #9E8A6A;
+  border-radius: 9999px;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4E5D3E;
+}
+
+/* Скрытие полосы прокрутки для горизонтального свайпа панели на мобильных */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
