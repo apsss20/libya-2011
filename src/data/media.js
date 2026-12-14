@@ -67,7 +67,7 @@ export const MEDIA_SLOTS = {
     id: 'international-debate',
     src: 'public/images/international-debate.jpg',
     caption: 'Зал Генеральной Ассамблеи ООН — площадка международных дискуссий о пределах гуманитарных интервенций и судьбе доктрины R2P после 2011 года.',
-    credit: 'Wikimedia Commons (ожидает добавления)',
+    credit: 'Wikimedia Commons',
     suggestedQuery: 'United Nations General Assembly hall New York Wikimedia Commons',
     aspect: 'aspect-[16/9]',
   },
