@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   FileSearch,
   Scale,
@@ -18,10 +20,196 @@ const CATEGORY_MAP = Object.fromEntries(
   SOURCE_CATEGORIES.map((cat) => [cat.id, cat])
 );
 
+const DRAG_THRESHOLD_PX = 5;
+const ARROW_SCROLL_STEP_PX = 270;
+
 export default function SourcesPage() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [methodologyOpen, setMethodologyOpen] = useState(true);
+
+  // Состояние горизонтальной ленты фильтров
+  const scrollContainerRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const dragStateRef = useRef({
+    isPointerDown: false,
+    startX: 0,
+    startScrollLeft: 0,
+    hasDragged: false,
+  });
+
+  const wheelAnimRef = useRef({
+    rafId: null,
+    targetScrollLeft: null,
+  });
+
+  const cancelWheelAnimation = useCallback(() => {
+    if (wheelAnimRef.current.rafId !== null) {
+      window.cancelAnimationFrame(wheelAnimRef.current.rafId);
+      wheelAnimRef.current.rafId = null;
+    }
+    wheelAnimRef.current.targetScrollLeft = null;
+  }, []);
+
+  const updateScrollButtons = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(maxScrollLeft - el.scrollLeft > 2);
+  }, []);
+
+  // Отслеживание прокрутки, изменения ширины контейнера и перехват колёсика мыши
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    updateScrollButtons();
+
+    const handleScroll = () => updateScrollButtons();
+
+    const handleWheel = (e) => {
+      const maxScrollLeft = el.scrollWidth - el.clientWidth;
+      if (maxScrollLeft <= 1) return;
+
+      if (Math.abs(e.deltaY) > 0 && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        e.preventDefault();
+
+        const baseScrollLeft =
+          wheelAnimRef.current.targetScrollLeft !== null
+            ? wheelAnimRef.current.targetScrollLeft
+            : el.scrollLeft;
+
+        wheelAnimRef.current.targetScrollLeft = Math.max(
+          0,
+          Math.min(maxScrollLeft, baseScrollLeft + e.deltaY)
+        );
+
+        if (wheelAnimRef.current.rafId === null) {
+          const animateWheelScroll = () => {
+            const target = wheelAnimRef.current.targetScrollLeft;
+            if (target === null) {
+              wheelAnimRef.current.rafId = null;
+              return;
+            }
+
+            const diff = target - el.scrollLeft;
+            if (Math.abs(diff) < 0.8) {
+              el.scrollLeft = target;
+              wheelAnimRef.current.targetScrollLeft = null;
+              wheelAnimRef.current.rafId = null;
+              updateScrollButtons();
+              return;
+            }
+
+            el.scrollLeft += diff * 0.22;
+            updateScrollButtons();
+            wheelAnimRef.current.rafId =
+              window.requestAnimationFrame(animateWheelScroll);
+          };
+
+          wheelAnimRef.current.rafId =
+            window.requestAnimationFrame(animateWheelScroll);
+        }
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(() => updateScrollButtons());
+    resizeObserver.observe(el);
+
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('resize', updateScrollButtons);
+
+    return () => {
+      cancelWheelAnimation();
+      resizeObserver.disconnect();
+      el.removeEventListener('scroll', handleScroll);
+      el.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('resize', updateScrollButtons);
+    };
+  }, [cancelWheelAnimation, updateScrollButtons]);
+
+  // Завершение перетаскивания, даже если ЛКМ отпустили за пределами ленты
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handleWindowMouseUp = () => {
+      dragStateRef.current.isPointerDown = false;
+      setIsDragging(false);
+      window.setTimeout(() => {
+        dragStateRef.current.hasDragged = false;
+      }, 0);
+    };
+
+    window.addEventListener('mouseup', handleWindowMouseUp);
+    return () => window.removeEventListener('mouseup', handleWindowMouseUp);
+  }, [isDragging]);
+
+  const handleMouseDown = (e) => {
+    if (e.button !== 0) return;
+    const el = scrollContainerRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+
+    cancelWheelAnimation();
+    dragStateRef.current = {
+      isPointerDown: true,
+      startX: e.pageX,
+      startScrollLeft: el.scrollLeft,
+      hasDragged: false,
+    };
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e) => {
+    if (!dragStateRef.current.isPointerDown) return;
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    const deltaX = e.pageX - dragStateRef.current.startX;
+    if (Math.abs(deltaX) > DRAG_THRESHOLD_PX) {
+      dragStateRef.current.hasDragged = true;
+    }
+
+    if (dragStateRef.current.hasDragged) {
+      e.preventDefault();
+      el.scrollLeft = dragStateRef.current.startScrollLeft - deltaX;
+      updateScrollButtons();
+    }
+  };
+
+  const stopDragging = () => {
+    if (!dragStateRef.current.isPointerDown) return;
+    dragStateRef.current.isPointerDown = false;
+    setIsDragging(false);
+
+    window.setTimeout(() => {
+      dragStateRef.current.hasDragged = false;
+    }, 0);
+  };
+
+  const handleClickCapture = (e) => {
+    if (dragStateRef.current.hasDragged) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragStateRef.current.hasDragged = false;
+    }
+  };
+
+  const handleArrowScroll = (direction) => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+
+    cancelWheelAnimation();
+    el.scrollBy({
+      left: direction * ARROW_SCROLL_STEP_PX,
+      behavior: 'smooth',
+    });
+  };
 
   const categoryCounts = useMemo(() => {
     const counts = { all: SOURCES_LIST.length };
@@ -115,43 +303,98 @@ export default function SourcesPage() {
 
           {/* Панель фильтров по категориям и живой поиск */}
           <section className="space-y-4">
-            {/* Вкладки категорий с горизонтальной прокруткой на мобильных */}
-            <div className="no-scrollbar -mx-2 flex flex-nowrap items-center gap-2 overflow-x-auto px-2 pb-1">
-              {SOURCE_CATEGORIES.map((cat) => {
-                const isActive = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                      isActive
-                        ? 'border-olive-deep bg-olive-deep text-ochre-soft shadow-xs'
-                        : 'border-sand-border bg-sand-subtle/75 text-ink-muted hover:border-ochre hover:text-ink'
-                    }`}
-                  >
-                    {cat.code && (
-                      <span
-                        className={`font-mono text-[10px] font-semibold ${
-                          isActive ? 'text-ochre' : 'text-ochre-dark'
-                        }`}
-                      >
-                        {cat.code}
-                      </span>
-                    )}
-                    <span>{cat.label}</span>
-                    <span
-                      className={`ml-0.5 rounded px-1.5 py-0.5 font-mono text-[10px] ${
+            {/* Горизонтальная лента вкладок категорий: drag-to-scroll, wheel и стрелки на ПК */}
+            <div className="relative">
+              {/* Левый градиент затухания + кнопка-стрелка (только md+ и при scrollLeft > 0) */}
+              <div
+                className={`pointer-events-none absolute inset-y-0 left-0 z-10 hidden items-center bg-gradient-to-r from-[#EDE3D1] via-[#EDE3D1]/92 to-transparent pr-7 pl-0.5 transition-opacity duration-200 md:flex ${
+                  canScrollLeft ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => handleArrowScroll(-1)}
+                  aria-label="Прокрутить категории влево"
+                  tabIndex={canScrollLeft ? 0 : -1}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border border-ochre/65 bg-olive-deep text-ochre shadow-md shadow-olive-deep/20 transition-all hover:scale-105 hover:border-ochre hover:bg-olive-dark hover:text-ochre-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-ochre cursor-pointer ${
+                    canScrollLeft ? 'pointer-events-auto' : 'pointer-events-none'
+                  }`}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Прокручиваемая лента кнопок-фильтров */}
+              <div
+                ref={scrollContainerRef}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={stopDragging}
+                onMouseLeave={stopDragging}
+                onClickCapture={handleClickCapture}
+                onDragStart={(e) => e.preventDefault()}
+                className={`no-scrollbar flex flex-nowrap items-center gap-2 overflow-x-auto py-1 select-none ${
+                  isDragging ? 'cursor-grabbing' : 'cursor-grab'
+                }`}
+              >
+                {SOURCE_CATEGORIES.map((cat) => {
+                  const isActive = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      draggable={false}
+                      onClick={() => setActiveCategory(cat.id)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                        isDragging ? 'cursor-grabbing' : 'cursor-pointer'
+                      } ${
                         isActive
-                          ? 'bg-olive-dark text-sand-light'
-                          : 'bg-sand-card text-ink-muted'
+                          ? 'border-olive-deep bg-olive-deep text-ochre-soft shadow-xs'
+                          : 'border-sand-border bg-sand-subtle/75 text-ink-muted hover:border-ochre hover:text-ink'
                       }`}
                     >
-                      {categoryCounts[cat.id] || 0}
-                    </span>
-                  </button>
-                );
-              })}
+                      {cat.code && (
+                        <span
+                          className={`font-mono text-[10px] font-semibold ${
+                            isActive ? 'text-ochre' : 'text-ochre-dark'
+                          }`}
+                        >
+                          {cat.code}
+                        </span>
+                      )}
+                      <span>{cat.label}</span>
+                      <span
+                        className={`ml-0.5 rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                          isActive
+                            ? 'bg-olive-dark text-sand-light'
+                            : 'bg-sand-card text-ink-muted'
+                        }`}
+                      >
+                        {categoryCounts[cat.id] || 0}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Правый градиент затухания + кнопка-стрелка (только md+ и пока есть скрытые вкладки справа) */}
+              <div
+                className={`pointer-events-none absolute inset-y-0 right-0 z-10 hidden items-center bg-gradient-to-l from-[#EDE3D1] via-[#EDE3D1]/92 to-transparent pr-0.5 pl-7 transition-opacity duration-200 md:flex ${
+                  canScrollRight ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => handleArrowScroll(1)}
+                  aria-label="Прокрутить категории вправо"
+                  tabIndex={canScrollRight ? 0 : -1}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border border-ochre/65 bg-olive-deep text-ochre shadow-md shadow-olive-deep/20 transition-all hover:scale-105 hover:border-ochre hover:bg-olive-dark hover:text-ochre-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-ochre cursor-pointer ${
+                    canScrollRight ? 'pointer-events-auto' : 'pointer-events-none'
+                  }`}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             {/* Поле быстрого текстового поиска */}
