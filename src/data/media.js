@@ -1,7 +1,7 @@
 export const MEDIA_SLOTS = {
   'hero-desert': {
     id: 'hero-desert',
-    src: 'public/images/hero-desert.jpg',
+    src: '/images/hero-desert.jpg',
     caption: '',
     credit: 'Wikimedia Commons Luca Galuzzi',
     suggestedQuery: 'Libya Sahara desert Mediterranean coast landscape Wikimedia Commons',
@@ -9,7 +9,7 @@ export const MEDIA_SLOTS = {
   },
   'libya-regions-map': {
     id: 'libya-regions-map',
-    src: 'public/images/libya-regions-map.jpg',
+    src: '/images/libya-regions-map.jpg',
     caption: 'Историческое деление Ливии на три региона: Триполитания (запад), Киренаика (восток) и Феццан (юг).',
     credit: 'Wikimedia Commons Via de Gaspari',
     suggestedQuery: 'Libya historical regions Tripolitania Cyrenaica Fezzan map Wikimedia Commons',
@@ -17,7 +17,7 @@ export const MEDIA_SLOTS = {
   },
   'gaddafi-era': {
     id: 'gaddafi-era',
-    src: 'public/images/gaddafi-era.jpg',
+    src: '/images/gaddafi-era.jpg',
     caption: 'Символика эпохи Джамахирии и архитектура Триполи периода правления Муаммара Каддафи (1969–2011).',
     credit: 'Wikimedia Commons David Stanley',
     suggestedQuery: 'Tripoli Green Square Libya 2000s Wikimedia Commons',
@@ -25,7 +25,7 @@ export const MEDIA_SLOTS = {
   },
   'benghazi-protests': {
     id: 'benghazi-protests',
-    src: 'public/images/benghazi-protests.jpg',
+    src: '/images/benghazi-protests.jpg',
     caption: 'Февральские выступления в Бенгази — эпицентр восстания и центр формирования Переходного национального совета.',
     credit: 'Wikimedia Commons Al Jazeera',
     suggestedQuery: 'Benghazi protests February 2011 Libya Wikimedia Commons',
@@ -33,7 +33,7 @@ export const MEDIA_SLOTS = {
   },
   'unsc-vote-1973': {
     id: 'unsc-vote-1973',
-    src: 'public/images/unsc-vote-1973.jpg',
+    src: '/images/unsc-vote-1973.jpg',
     caption: 'Зал заседаний Совета Безопасности ООН, где 17 марта 2011 года была принята Резолюция 1973.',
     credit: 'Wikimedia Commons MusikAnimal',
     suggestedQuery: 'United Nations Security Council chamber New York Wikimedia Commons',
@@ -41,7 +41,7 @@ export const MEDIA_SLOTS = {
   },
   'odyssey-dawn-aviation': {
     id: 'odyssey-dawn-aviation',
-    src: 'public/images/odyssey-dawn-aviation.jpg',
+    src: '/images/odyssey-dawn-aviation.jpg',
     caption: 'Авиация международной коалиции в ходе операций «Odyssey Dawn» и «Unified Protector» (март — октябрь 2011 г.).',
     credit: 'U.S. Navy photo by Mass Communication Specialist 2nd Class Nardel Gervacio',
     suggestedQuery: 'Operation Odyssey Dawn Unified Protector aircraft 2011 Wikimedia Commons',
@@ -49,7 +49,7 @@ export const MEDIA_SLOTS = {
   },
   'tripoli-august-2011': {
     id: 'tripoli-august-2011',
-    src: 'public/images/tripoli-august-2011.jpg',
+    src: '/images/tripoli-august-2011.jpg',
     caption: 'Триполи в августе 2011 года после вступления сил оппозиции и падения комплекса Баб-аль-Азизия.',
     credit: 'Photo: VOA - E. Arrott',
     suggestedQuery: 'Tripoli August 2011 Martyrs Square Libya Wikimedia Commons',
@@ -57,7 +57,7 @@ export const MEDIA_SLOTS = {
   },
   'post-conflict-sahel': {
     id: 'post-conflict-sahel',
-    src: 'public/images/post-conflict-sahel.jpg',
+    src: '/images/post-conflict-sahel.jpg',
     caption: 'Постконфликтная нестабильность в Ливии и её влияние на безопасность региона Сахеля и Средиземноморья.',
     credit: 'Wikimedia Commons (ожидает добавления)',
     suggestedQuery: 'Libya oil infrastructure OR Mediterranean migration Sahel map Wikimedia Commons',
@@ -65,7 +65,7 @@ export const MEDIA_SLOTS = {
   },
   'international-debate': {
     id: 'international-debate',
-    src: 'public/images/international-debate.jpg',
+    src: '/images/international-debate.jpg',
     caption: 'Зал Генеральной Ассамблеи ООН — площадка международных дискуссий о пределах гуманитарных интервенций и судьбе доктрины R2P после 2011 года.',
     credit: 'Wikimedia Commons',
     suggestedQuery: 'United Nations General Assembly hall New York Wikimedia Commons',
